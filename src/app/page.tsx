@@ -34,7 +34,6 @@ import { VisualGame } from "@/components/games/VisualGame";
 import { MovementGame } from "@/components/games/MovementGame";
 import { MovementSequenceGame } from "@/components/games/MovementSequenceGame";
 import { StatsDashboard } from "@/components/games/StatsDashboard";
-import { safeLocalStorage } from "@/lib/safe-storage";
 
 const games = [
   {
@@ -163,36 +162,34 @@ export default function NeuroTrainingApp() {
   const [currentView, setCurrentView] = useState<"home" | "game" | "stats">("home");
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<typeof physicalExercises[0] | null>(null);
-  const [stats, setStats] = useState(defaultStats);
-  const [loaded, setLoaded] = useState(false);
-
-  // Cargar estadísticas usando useEffect (solo en cliente)
-  useEffect(() => {
-    // Usar setTimeout para asegurar que se ejecuta en el cliente
-    const timer = setTimeout(() => {
+  const [stats, setStats] = useState(() => {
+    // Inicializar desde localStorage si está disponible
+    if (typeof window !== 'undefined') {
       try {
-        const savedStats = safeLocalStorage.getItem("neuroStats");
+        const savedStats = localStorage.getItem("neuroStats");
         if (savedStats) {
           const parsed = JSON.parse(savedStats);
-          setStats({
+          return {
             totalSessions: parsed.totalSessions || 0,
             totalScore: parsed.totalScore || 0,
             gamesPlayed: parsed.gamesPlayed || {},
             bestScores: parsed.bestScores || {}
-          });
+          };
         }
       } catch {
         // Ignorar errores
       }
-      setLoaded(true);
-    }, 0);
-    
-    return () => clearTimeout(timer);
-  }, []);
+    }
+    return defaultStats;
+  });
 
   const saveStats = (newStats: typeof stats) => {
     setStats(newStats);
-    safeLocalStorage.setItem("neuroStats", JSON.stringify(newStats));
+    try {
+      localStorage.setItem("neuroStats", JSON.stringify(newStats));
+    } catch {
+      // Ignorar errores
+    }
   };
 
   const handleGameComplete = (gameId: string, score: number) => {
@@ -245,15 +242,6 @@ export default function NeuroTrainingApp() {
         return null;
     }
   };
-
-  // Mostrar pantalla de carga mientras se cargan los datos
-  if (!loaded) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-xl">Cargando...</div>
-      </div>
-    );
-  }
 
   if (currentView === "game" && selectedGame) {
     return (
