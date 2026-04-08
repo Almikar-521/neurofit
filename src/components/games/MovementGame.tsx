@@ -8,17 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Activity, Star, Trophy, Clock, Settings, Info, ChevronRight, Plus, Minus } from "lucide-react";
+import { safeLocalStorage } from "@/lib/safe-storage";
 import { playSound } from "@/lib/soundUtils";
-
-// Safe localStorage wrapper
-const safeStorage = {
-  getItem: (key: string): string | null => {
-    try { return localStorage.getItem(key); } catch { return null; }
-  },
-  setItem: (key: string, value: string): void => {
-    try { localStorage.setItem(key, value); } catch { /* ignore */ }
-  }
-};
 
 interface MovementGameProps {
   onComplete: (score: number) => void;
@@ -89,15 +80,8 @@ export function MovementGame({ onComplete, onBack }: MovementGameProps) {
   const [score, setScore] = useState(0);
   const [showCard, setShowCard] = useState(false);
   const [cardTimer, setCardTimer] = useState(0);
-  const [bestScore, setBestScore] = useState<number | null>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('movementBestScore');
-        return saved ? parseInt(saved) : null;
-      } catch { return null; }
-    }
-    return null;
-  });
+  const [bestScore, setBestScore] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const isMounted = useRef(true);
   const scoreRef = useRef(0);
@@ -110,6 +94,57 @@ export function MovementGame({ onComplete, onBack }: MovementGameProps) {
   useEffect(() => {
     roundRef.current = round;
   }, [round]);
+
+  // Load data from safe storage
+  useEffect(() => {
+    const loadData = () => {
+      try {
+        const saved = safeLocalStorage.getItem("movementBestScore");
+        if (saved) {
+          setBestScore(parseInt(saved));
+        }
+      } catch {
+        // Ignore errors
+      }
+      
+      try {
+        const savedMovements = safeLocalStorage.getItem("movementConfig");
+        if (savedMovements) {
+          setMovements(JSON.parse(savedMovements));
+        }
+      } catch {
+        // Ignore errors
+      }
+      
+      try {
+        const savedColors = safeLocalStorage.getItem("movementSelectedColors");
+        if (savedColors) {
+          const colors = JSON.parse(savedColors);
+          if (Array.isArray(colors) && colors.length >= 2) {
+            setSelectedColors(colors);
+          }
+        }
+      } catch {
+        // Ignore errors
+      }
+      
+      try {
+        const savedCardCount = safeLocalStorage.getItem("movementCardCount");
+        if (savedCardCount) {
+          const count = parseInt(savedCardCount);
+          if (count >= 2 && count <= 10) {
+            setCardCount(count);
+          }
+        }
+      } catch {
+        // Ignore errors
+      }
+      
+      setLoaded(true);
+    };
+    
+    requestAnimationFrame(loadData);
+  }, []);
 
   useEffect(() => {
     isMounted.current = true;
@@ -145,7 +180,7 @@ export function MovementGame({ onComplete, onBack }: MovementGameProps) {
     setBestScore((prevBest) => {
       if (!prevBest || finalScore > prevBest) {
         try {
-          safeStorage.setItem("movementBestScore", finalScore.toString());
+          safeLocalStorage.setItem("movementBestScore", finalScore.toString());
         } catch {
           // Ignore errors
         }
@@ -262,14 +297,22 @@ export function MovementGame({ onComplete, onBack }: MovementGameProps) {
 
   const saveConfig = () => {
     try {
-      safeStorage.setItem("movementConfig", JSON.stringify(movements));
-      safeStorage.setItem("movementSelectedColors", JSON.stringify(selectedColors));
-      safeStorage.setItem("movementCardCount", cardCount.toString());
+      safeLocalStorage.setItem("movementConfig", JSON.stringify(movements));
+      safeLocalStorage.setItem("movementSelectedColors", JSON.stringify(selectedColors));
+      safeLocalStorage.setItem("movementCardCount", cardCount.toString());
     } catch {
       // Ignore errors
     }
     setGameState("intro");
   };
+
+  if (!loaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="text-white text-xl">Cargando...</div>
+      </div>
+    );
+  }
 
   const totalRounds = getTotalRounds();
 

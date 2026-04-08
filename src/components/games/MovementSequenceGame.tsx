@@ -6,17 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Trophy, Star, Clock, ChevronRight, Check, X } from "lucide-react";
+import { safeLocalStorage } from "@/lib/safe-storage";
 import { playSound } from "@/lib/soundUtils";
-
-// Safe localStorage wrapper
-const safeStorage = {
-  getItem: (key: string): string | null => {
-    try { return localStorage.getItem(key); } catch { return null; }
-  },
-  setItem: (key: string, value: string): void => {
-    try { localStorage.setItem(key, value); } catch { /* ignore */ }
-  }
-};
 
 interface MovementSequenceGameProps {
   onComplete: (score: number) => void;
@@ -167,15 +158,8 @@ export function MovementSequenceGame({ onComplete, onBack }: MovementSequenceGam
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [showTimer, setShowTimer] = useState(0);
-  const [bestScore, setBestScore] = useState<Record<DisciplineId, number>>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('movementSequenceBestScores');
-        return saved ? JSON.parse(saved) : {} as Record<DisciplineId, number>;
-      } catch { return {} as Record<DisciplineId, number>; }
-    }
-    return {} as Record<DisciplineId, number>;
-  });
+  const [bestScore, setBestScore] = useState<Record<DisciplineId, number>>({} as Record<DisciplineId, number>);
+  const [loaded, setLoaded] = useState(false);
 
   const scoreRef = useRef(0);
   const roundRef = useRef(0);
@@ -188,6 +172,22 @@ export function MovementSequenceGame({ onComplete, onBack }: MovementSequenceGam
   useEffect(() => {
     roundRef.current = round;
   }, [round]);
+
+  // Load saved data
+  useEffect(() => {
+    const loadData = () => {
+      try {
+        const saved = safeLocalStorage.getItem("movementSequenceBestScores");
+        if (saved) {
+          setBestScore(JSON.parse(saved));
+        }
+      } catch {
+        // Ignore errors
+      }
+      setLoaded(true);
+    };
+    requestAnimationFrame(loadData);
+  }, []);
 
   useEffect(() => {
     isMounted.current = true;
@@ -295,7 +295,7 @@ export function MovementSequenceGame({ onComplete, onBack }: MovementSequenceGam
         [selectedDiscipline.id]: Math.max(prev[selectedDiscipline.id] || 0, finalScore)
       };
       try {
-        safeStorage.setItem("movementSequenceBestScores", JSON.stringify(newBest));
+        safeLocalStorage.setItem("movementSequenceBestScores", JSON.stringify(newBest));
       } catch {
         // Ignore errors
       }
@@ -333,6 +333,14 @@ export function MovementSequenceGame({ onComplete, onBack }: MovementSequenceGam
       endRound();
     }
   };
+
+  if (!loaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="text-white text-xl">Cargando...</div>
+      </div>
+    );
+  }
 
   const settings = getSettings();
 
