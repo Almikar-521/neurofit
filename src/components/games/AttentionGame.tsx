@@ -6,8 +6,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Target, Clock, Star, Trophy, CheckCircle, XCircle } from "lucide-react";
-import { safeLocalStorage } from "@/lib/safe-storage";
 import { playSound } from "@/lib/soundUtils";
+
+// Safe localStorage wrapper
+const safeStorage = {
+  getItem: (key: string): string | null => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  },
+  setItem: (key: string, value: string): void => {
+    try { localStorage.setItem(key, value); } catch { /* ignore */ }
+  }
+};
 
 interface AttentionGameProps {
   onComplete: (score: number) => void;
@@ -35,9 +44,16 @@ export function AttentionGame({ onComplete, onBack }: AttentionGameProps) {
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
   const [showFeedback, setShowFeedback] = useState<"correct" | "wrong" | null>(null);
-  const [bestScore, setBestScore] = useState<number | null>(null);
+  const [bestScore, setBestScore] = useState<number | null>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('attentionBestScore');
+        return saved ? parseInt(saved) : null;
+      } catch { return null; }
+    }
+    return null;
+  });
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("easy");
-  const [loaded, setLoaded] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const roundRef = useRef(0);
@@ -49,23 +65,6 @@ export function AttentionGame({ onComplete, onBack }: AttentionGameProps) {
   useEffect(() => { roundRef.current = round; }, [round]);
   useEffect(() => { scoreRef.current = score; }, [score]);
   useEffect(() => { bestScoreRef.current = bestScore; }, [bestScore]);
-
-  // Load localStorage data on mount
-  useEffect(() => {
-    try {
-      const saved = safeLocalStorage.getItem("attentionBestScore");
-      if (saved) {
-        const parsed = parseInt(saved);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setBestScore(parsed);
-        bestScoreRef.current = parsed;
-      }
-    } catch {
-      // Ignore errors
-    }
-     
-    setLoaded(true);
-  }, []);
 
   const generateRound = () => {
     const wordColor = colors[Math.floor(Math.random() * colors.length)];
@@ -99,7 +98,7 @@ export function AttentionGame({ onComplete, onBack }: AttentionGameProps) {
     const currentBest = bestScoreRef.current;
     
     if (!currentBest || finalScore > currentBest) {
-      safeLocalStorage.setItem("attentionBestScore", finalScore.toString());
+      safeStorage.setItem("attentionBestScore", finalScore.toString());
       setBestScore(finalScore);
     }
     setTimeout(() => onComplete(finalScore), 2000);
@@ -174,14 +173,6 @@ export function AttentionGame({ onComplete, onBack }: AttentionGameProps) {
       if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     };
   }, []);
-
-  if (!loaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white text-xl">Cargando...</div>
-      </div>
-    );
-  }
 
   if (gameState === "intro") {
     return (
