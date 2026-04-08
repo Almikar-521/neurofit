@@ -1,7 +1,7 @@
 // Safe localStorage helper that handles sandboxed environments
 // When the document is sandboxed without 'allow-same-origin', localStorage throws SecurityError
 
-function isLocalStorageAvailable(): boolean {
+function checkLocalStorageAvailable(): boolean {
   try {
     if (typeof window === 'undefined') return false;
     const testKey = '__storage_test__';
@@ -14,10 +14,13 @@ function isLocalStorageAvailable(): boolean {
 }
 
 export const safeLocalStorage = {
-  isAvailable: isLocalStorageAvailable(),
+  // Check availability each time, not cached
+  get isAvailable(): boolean {
+    return checkLocalStorageAvailable();
+  },
 
   getItem(key: string): string | null {
-    if (!this.isAvailable) return null;
+    if (typeof window === 'undefined') return null;
     try {
       return localStorage.getItem(key);
     } catch {
@@ -26,7 +29,7 @@ export const safeLocalStorage = {
   },
 
   setItem(key: string, value: string): void {
-    if (!this.isAvailable) return;
+    if (typeof window === 'undefined') return;
     try {
       localStorage.setItem(key, value);
     } catch {
@@ -35,7 +38,7 @@ export const safeLocalStorage = {
   },
 
   removeItem(key: string): void {
-    if (!this.isAvailable) return;
+    if (typeof window === 'undefined') return;
     try {
       localStorage.removeItem(key);
     } catch {

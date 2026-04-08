@@ -168,7 +168,8 @@ export default function NeuroTrainingApp() {
 
   // Cargar estadísticas usando useEffect (solo en cliente)
   useEffect(() => {
-    const loadData = () => {
+    // Usar setTimeout para asegurar que se ejecuta en el cliente
+    const timer = setTimeout(() => {
       try {
         const savedStats = safeLocalStorage.getItem("neuroStats");
         if (savedStats) {
@@ -184,8 +185,9 @@ export default function NeuroTrainingApp() {
         // Ignorar errores
       }
       setLoaded(true);
-    };
-    requestAnimationFrame(loadData);
+    }, 0);
+    
+    return () => clearTimeout(timer);
   }, []);
 
   const saveStats = (newStats: typeof stats) => {
