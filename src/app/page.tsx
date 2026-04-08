@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -163,25 +163,26 @@ export default function NeuroTrainingApp() {
   const [currentView, setCurrentView] = useState<"home" | "game" | "stats">("home");
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<typeof physicalExercises[0] | null>(null);
-  const [stats, setStats] = useState(defaultStats);
-
-  // Cargar estadísticas usando useEffect (solo en cliente)
-  useEffect(() => {
-    try {
-      const savedStats = safeLocalStorage.getItem("neuroStats");
-      if (savedStats) {
-        const parsed = JSON.parse(savedStats);
-        setStats({
-          totalSessions: parsed.totalSessions || 0,
-          totalScore: parsed.totalScore || 0,
-          gamesPlayed: parsed.gamesPlayed || {},
-          bestScores: parsed.bestScores || {}
-        });
+  const [stats, setStats] = useState(() => {
+    // Solo cargar del cliente
+    if (typeof window !== 'undefined') {
+      try {
+        const savedStats = safeLocalStorage.getItem("neuroStats");
+        if (savedStats) {
+          const parsed = JSON.parse(savedStats);
+          return {
+            totalSessions: parsed.totalSessions || 0,
+            totalScore: parsed.totalScore || 0,
+            gamesPlayed: parsed.gamesPlayed || {},
+            bestScores: parsed.bestScores || {}
+          };
+        }
+      } catch {
+        // Ignorar errores
       }
-    } catch {
-      // Ignorar errores
     }
-  }, []);
+    return defaultStats;
+  });
 
   const saveStats = (newStats: typeof stats) => {
     setStats(newStats);
