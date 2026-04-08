@@ -97,53 +97,54 @@ export function MovementGame({ onComplete, onBack }: MovementGameProps) {
 
   // Load data from safe storage
   useEffect(() => {
-    const loadData = () => {
-      try {
-        const saved = safeLocalStorage.getItem("movementBestScore");
-        if (saved) {
-          setBestScore(parseInt(saved));
-        }
-      } catch {
-        // Ignore errors
+    try {
+      const saved = safeLocalStorage.getItem("movementBestScore");
+      if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setBestScore(parseInt(saved));
       }
-      
-      try {
-        const savedMovements = safeLocalStorage.getItem("movementConfig");
-        if (savedMovements) {
-          setMovements(JSON.parse(savedMovements));
-        }
-      } catch {
-        // Ignore errors
-      }
-      
-      try {
-        const savedColors = safeLocalStorage.getItem("movementSelectedColors");
-        if (savedColors) {
-          const colors = JSON.parse(savedColors);
-          if (Array.isArray(colors) && colors.length >= 2) {
-            setSelectedColors(colors);
-          }
-        }
-      } catch {
-        // Ignore errors
-      }
-      
-      try {
-        const savedCardCount = safeLocalStorage.getItem("movementCardCount");
-        if (savedCardCount) {
-          const count = parseInt(savedCardCount);
-          if (count >= 2 && count <= 10) {
-            setCardCount(count);
-          }
-        }
-      } catch {
-        // Ignore errors
-      }
-      
-      setLoaded(true);
-    };
+    } catch {
+      // Ignore errors
+    }
     
-    requestAnimationFrame(loadData);
+    try {
+      const savedMovements = safeLocalStorage.getItem("movementConfig");
+      if (savedMovements) {
+         
+        setMovements(JSON.parse(savedMovements));
+      }
+    } catch {
+      // Ignore errors
+    }
+    
+    try {
+      const savedColors = safeLocalStorage.getItem("movementSelectedColors");
+      if (savedColors) {
+        const colors = JSON.parse(savedColors);
+        if (Array.isArray(colors) && colors.length >= 2) {
+           
+          setSelectedColors(colors);
+        }
+      }
+    } catch {
+      // Ignore errors
+    }
+    
+    try {
+      const savedCardCount = safeLocalStorage.getItem("movementCardCount");
+      if (savedCardCount) {
+        const count = parseInt(savedCardCount);
+        if (count >= 2 && count <= 10) {
+           
+          setCardCount(count);
+        }
+      }
+    } catch {
+      // Ignore errors
+    }
+    
+     
+    setLoaded(true);
   }, []);
 
   useEffect(() => {

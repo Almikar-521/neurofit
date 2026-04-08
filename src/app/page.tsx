@@ -162,26 +162,31 @@ export default function NeuroTrainingApp() {
   const [currentView, setCurrentView] = useState<"home" | "game" | "stats">("home");
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<typeof physicalExercises[0] | null>(null);
-  const [stats, setStats] = useState(() => {
-    // Inicializar desde localStorage si está disponible
-    if (typeof window !== 'undefined') {
-      try {
-        const savedStats = localStorage.getItem("neuroStats");
-        if (savedStats) {
-          const parsed = JSON.parse(savedStats);
-          return {
-            totalSessions: parsed.totalSessions || 0,
-            totalScore: parsed.totalScore || 0,
-            gamesPlayed: parsed.gamesPlayed || {},
-            bestScores: parsed.bestScores || {}
-          };
-        }
-      } catch {
-        // Ignorar errores
+  const [stats, setStats] = useState(defaultStats);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load stats from localStorage after mount (client-side only)
+  // This is a common pattern for hydrating from localStorage
+  useEffect(() => {
+     
+    try {
+      const savedStats = localStorage.getItem("neuroStats");
+      if (savedStats) {
+        const parsed = JSON.parse(savedStats);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setStats({
+          totalSessions: parsed.totalSessions || 0,
+          totalScore: parsed.totalScore || 0,
+          gamesPlayed: parsed.gamesPlayed || {},
+          bestScores: parsed.bestScores || {}
+        });
       }
+    } catch {
+      // Ignorar errores
     }
-    return defaultStats;
-  });
+     
+    setIsLoaded(true);
+  }, []);
 
   const saveStats = (newStats: typeof stats) => {
     setStats(newStats);

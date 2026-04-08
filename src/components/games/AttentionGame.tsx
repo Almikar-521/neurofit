@@ -52,20 +52,19 @@ export function AttentionGame({ onComplete, onBack }: AttentionGameProps) {
 
   // Load localStorage data on mount
   useEffect(() => {
-    const loadData = () => {
-      try {
-        const saved = safeLocalStorage.getItem("attentionBestScore");
-        if (saved) {
-          const parsed = parseInt(saved);
-          setBestScore(parsed);
-          bestScoreRef.current = parsed;
-        }
-      } catch {
-        // Ignore errors
+    try {
+      const saved = safeLocalStorage.getItem("attentionBestScore");
+      if (saved) {
+        const parsed = parseInt(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setBestScore(parsed);
+        bestScoreRef.current = parsed;
       }
-      setLoaded(true);
-    };
-    requestAnimationFrame(loadData);
+    } catch {
+      // Ignore errors
+    }
+     
+    setLoaded(true);
   }, []);
 
   const generateRound = () => {

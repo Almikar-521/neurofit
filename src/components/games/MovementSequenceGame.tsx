@@ -175,18 +175,17 @@ export function MovementSequenceGame({ onComplete, onBack }: MovementSequenceGam
 
   // Load saved data
   useEffect(() => {
-    const loadData = () => {
-      try {
-        const saved = safeLocalStorage.getItem("movementSequenceBestScores");
-        if (saved) {
-          setBestScore(JSON.parse(saved));
-        }
-      } catch {
-        // Ignore errors
+    try {
+      const saved = safeLocalStorage.getItem("movementSequenceBestScores");
+      if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setBestScore(JSON.parse(saved));
       }
-      setLoaded(true);
-    };
-    requestAnimationFrame(loadData);
+    } catch {
+      // Ignore errors
+    }
+     
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
