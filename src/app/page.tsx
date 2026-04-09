@@ -24,7 +24,8 @@ import {
   X,
   Timer,
   Repeat,
-  Play
+  Play,
+  Swords
 } from "lucide-react";
 import { MemoryGame } from "@/components/games/MemoryGame";
 import { AttentionGame } from "@/components/games/AttentionGame";
@@ -374,7 +375,7 @@ export default function NeuroTrainingApp() {
                         ))}
                       </div>
                     </div>
-                    <Button className="w-full mt-4 bg-gradient-to-r from-slate-700 to-slate-600 hover:from-slate-600 hover:to-slate-500 text-white">
+                    <Button className={`w-full mt-4 bg-gradient-to-r ${game.color} hover:opacity-90 text-white`}>
                       Comenzar
                       <ChevronRight className="w-4 h-4 ml-2" />
                     </Button>
@@ -391,7 +392,7 @@ export default function NeuroTrainingApp() {
             <Activity className="w-5 h-5 text-green-400" />
             Ejercicios de Movimiento
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Physical Exercises */}
             {physicalExercises.map((exercise) => {
               const Icon = exercise.icon;
@@ -414,7 +415,7 @@ export default function NeuroTrainingApp() {
                     </div>
                     <Button 
                       onClick={() => setSelectedExercise(exercise)}
-                      className="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white"
+                      className={`w-full bg-gradient-to-r ${exercise.color} hover:opacity-90 text-white`}
                     >
                       <Play className="w-4 h-4 mr-2" />
                       Comenzar
@@ -455,17 +456,17 @@ export default function NeuroTrainingApp() {
               onClick={() => startGame("movementSequence")}
             >
               <CardHeader className="text-center">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform text-3xl">
-                  🥊
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Swords className="w-8 h-8 text-white" />
                 </div>
                 <CardTitle className="text-white text-lg">Secuencia de Movimientos</CardTitle>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-slate-400 text-sm mb-4">Para atletas de artes marciales y deportes de combate</p>
                 <div className="flex flex-wrap gap-1 justify-center mb-3">
-                  <Badge className="bg-red-500/20 text-red-300 border border-red-500/50 text-xs">🥊 Boxeo</Badge>
-                  <Badge className="bg-blue-500/20 text-blue-300 border border-blue-500/50 text-xs">🥋 Karate</Badge>
-                  <Badge className="bg-orange-500/20 text-orange-300 border border-orange-500/50 text-xs">🤼 MMA</Badge>
+                  <Badge className="bg-red-500/20 text-red-300 border border-red-500/50 text-xs">Boxeo</Badge>
+                  <Badge className="bg-blue-500/20 text-blue-300 border border-blue-500/50 text-xs">Karate</Badge>
+                  <Badge className="bg-orange-500/20 text-orange-300 border border-orange-500/50 text-xs">MMA</Badge>
                 </div>
                 <Button className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white">
                   <Play className="w-4 h-4 mr-2" />
@@ -492,7 +493,7 @@ export default function NeuroTrainingApp() {
               <div className="flex items-center gap-4">
                 <Progress 
                   value={(Object.keys(stats.gamesPlayed).length / games.length) * 100} 
-                  className="flex-1"
+                  className="flex-1 [&>div]:bg-purple-400"
                 />
                 <span className="text-purple-200 text-sm font-medium">
                   {Object.keys(stats.gamesPlayed).length}/{games.length} completados
